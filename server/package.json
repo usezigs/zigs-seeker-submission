@@ -1,0 +1,27 @@
+{
+  "name": "zigs-seeker-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Seeker Edition API: Genesis Token check, complimentary Pro and the CoinGecko proxy",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@solana-mobile/skr-domain": "^1.1.1",
+    "@solana-mobile/skr-genesis-token": "1.0.1",
+    "@solana/kit": "5.5.1",
+    "@solana/wallet-standard-util": "1.2.0"
+  },
+  "devDependencies": {
+    "@noble/curves": "1.9.7",
+    "wrangler": "4.172.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261207.1": true,
+    "esbuild@0.28.2": true
+  }
+}

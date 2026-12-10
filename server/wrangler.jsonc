@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "zigs-seeker-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "routes": [{ "pattern": "seeker-api.zigs.app", "custom_domain": true }],
+  "vars": { "SIWS_ORIGIN": "https://app.zigs.app", "SEEKER_WALLETS_PER_DEVICE": "10", "COINGECKO_PLAN": "pro" },
+  // Secrets (wrangler secret put): COINGECKO_API_KEY, SOLANA_MAINNET_RPC_URL, CLAIM_HMAC_KEY
+  "ratelimits": [{ "name": "API_PER_IP", "namespace_id": "2101", "simple": { "limit": 120, "period": 60 } }],
+  "durable_objects": { "bindings": [{ "name": "SEEKER_STORE", "class_name": "SeekerStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SeekerStore"] }]
+}

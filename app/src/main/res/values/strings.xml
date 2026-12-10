@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Zigs</string>
+    <string name="widget_description">SOL and ZEC prices from CoinGecko. No wallet balances are shown.</string>
+</resources>

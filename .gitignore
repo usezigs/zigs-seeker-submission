@@ -1,0 +1,28 @@
+*.iml
+*.jks
+*.keystore
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Zigs
+.gradle/
+.kotlin/
+local.properties
+**/.cxx/
+**/build/
+# Upload key for Play release builds. Never commit this file or the keystore.
+keystore.properties
+*.jks
+*.keystore

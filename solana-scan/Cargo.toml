@@ -1,0 +1,31 @@
+[package]
+name = "zigs-solana-scan"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+base64 = "0.22"
+bs58 = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+spr-client = { version = "=0.8.0", default-features = false }
+spr-indexer-api = "=0.8.0"
+spr-interface = "=0.8.0"
+spr-keypair = "=0.8.0"
+spr-transaction = "=0.8.0"
+wasm-sol-engine = { package = "wasm-sol", path = "../../wasm-sol" }
+
+[patch.crates-io]
+frost-core = { path = "../../wasm-sol/vendor/frost-core" }
+light-poseidon = { path = "../../wasm-sol/vendor/light-poseidon" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,54 @@
+{
+  "base": "https://d3gbdb0egjwcw9.cloudfront.net/proving-keys/78751f5d1c591777/",
+  "records": {
+    "1": {
+      "name": "transfer_confidential_1_2",
+      "file": "transfer_confidential_1_2.zopro",
+      "size": 6867248,
+      "sha256": "9919793386fb8a6161b20ed34b3eb29debca23c8a3d6077c7438037d72f81f6e",
+      "keySha256": "c0b5c1a1081136911a6ad5496fb989ed26d85b09e983a4d5048cff96e0833d85"
+    },
+    "2": {
+      "name": "transfer_confidential_2_2",
+      "file": "transfer_confidential_2_2.zopro",
+      "size": 12181958,
+      "sha256": "4687bf25f01c6a26d3e1f6e6ea2dc9935e6b9751f935b54927292d1808e839b9",
+      "keySha256": "51380b1264737ebd4d31f40ebf6874db039078ce998d4fa187c049ace99798bb"
+    },
+    "3": {
+      "name": "transfer_confidential_3_2",
+      "file": "transfer_confidential_3_2.zopro",
+      "size": 18429033,
+      "sha256": "298674a9781803949fcae35ec89aa9723fee01dae59c3217e7b92e34bbb7cfae",
+      "keySha256": "72379691c3b515ff939a9e57fa52204489bdae376642a4e675c0b8830118b097"
+    },
+    "4": {
+      "name": "transfer_confidential_4_2",
+      "file": "transfer_confidential_4_2.zopro",
+      "size": 22606307,
+      "sha256": "cc143397823bae8120300e87202e42eaef40257864f96bd41083fa878f38af86",
+      "keySha256": "d9298a68c83261700a4d3eab6a1922aab19e625a843d9df50628c3ec86e43aee"
+    },
+    "5": {
+      "name": "transfer_confidential_5_2",
+      "file": "transfer_confidential_5_2.zopro",
+      "size": 26906771,
+      "sha256": "e0ff4f3684b7c639e5fd46d6873a10880a653d37dc73e9819dc9f5aae53ee481",
+      "keySha256": "c5dfa2067fec93936aef24b748378516c40ef0a4f6987118e36285893864d45a"
+    },
+    "6": {
+      "name": "transfer_confidential_6_2",
+      "file": "transfer_confidential_6_2.zopro",
+      "size": 35309492,
+      "sha256": "8dee935f9d7c48bd10140e8e8c1ed7f9246e46111068be3782c61c5f0a3fda80",
+      "keySha256": "226387d770058209d40029988d6f3ab154c42a0802ee066284db4c8db886ca40"
+    },
+    "8": {
+      "name": "transfer_confidential_8_2",
+      "file": "transfer_confidential_8_2.zopro",
+      "size": 43929270,
+      "sha256": "3050ed506623462960765c339cc7c2b2de9496337561744dc5b4c61e8b346f81",
+      "keySha256": "b64dcce8e5a55ae0f120bd32118f5bfdaf88f48bb3a3860e9cae9bac1611135e"
+    }
+  }
+}
