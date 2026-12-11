@@ -2,9 +2,9 @@
 
 **A private neobank in your pocket.** Set a price alert without opening your wallet. When it’s time to fund the wallet, see the USD reference before signing. For shared custody, choose any two of three devices to approve a private payment.
 
-[**Install the Android demo**](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.10-seeker/zigs-seeker-v1.0.10-demo.apk) · [Watch the YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Submission summary](SUBMISSION.md)
+[**Install the Android demo**](https://github.com/usezigs/zigs-seeker-submission/releases/latest) · [Watch the YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Submission summary](SUBMISSION.md)
 
-Judge build `v1.0.10-seeker` · APK SHA-256 `c15dadd459bca6fba6bb8a9c6c0093c0e70812a2f55f6944eee2061f995a5136`
+In **Assets**, download **zigs-seeker-v1.0.10-demo.apk**. APK SHA-256 `c15dadd459bca6fba6bb8a9c6c0093c0e70812a2f55f6944eee2061f995a5136`
 
 ## What to try first
 
