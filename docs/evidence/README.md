@@ -8,7 +8,7 @@ From the repository root, run the following command with Node.js. The command us
 node scripts/verify-private-approval.mjs
 ```
 
-The [sample](private-approval.json) contains only a digest and a public Ed25519 signature from two Android installations. The verifier derives the digest from the [synthetic proposal](../../app/src/androidTest/assets/seeker-private-approval.json), checks the signature and checks that changing the proposal body invalidates it. The signature alone does not identify which two participants signed.
+There are two samples, one from a [physical Solana Saga and an emulator](private-approval-saga.json) and one from [two emulators](private-approval.json). Each contains only the digest and its public Ed25519 signature. The independent runs signed the same proposal with fresh nonces and produced different valid signatures. The verifier derives the digest from the [synthetic proposal](../../app/src/androidTest/assets/seeker-private-approval.json), checks the signature and checks that changing the proposal body invalidates it. The signature alone does not identify which two participants signed.
 
 ## Repeat the two-device approval
 
@@ -52,7 +52,7 @@ adb -s DEVICE shell am instrument -w -e class app.zigs.android.seeker.MarketNoti
 
 ## Release checks
 
-For `v1.0.9-seeker`, 19 Android JVM tests and 10 Worker tests passed. Eleven applicable Android instrumentation cases passed on the first emulator, covering fresh threshold enrollment, private approvals, local notifications, the native editor, two-device setup and portfolio behavior. The opt-in cross-device case then ran separately on each emulator. The record above came from that two-installation run.
+For `v1.0.9-seeker`, 19 Android JVM tests and 10 Worker tests passed. Eleven applicable Android instrumentation cases passed on the first emulator, covering fresh threshold enrollment, private approvals, local notifications, the native editor, two-device setup and portfolio behavior. The opt-in cross-device case passed on both emulators, then passed again between a physical Saga and an emulator. The Saga ran the isolated demo package with the same public fixture. It did not open a saved wallet, access Seed Vault or send a transaction.
 
 ## Scope
 

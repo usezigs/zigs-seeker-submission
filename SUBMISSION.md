@@ -28,7 +28,7 @@ identifies the pre-existing native libraries.
 | --- | --- |
 | Fund from Seeker | External wallet authorization and signing, followed by Solana RPC confirmation and an Explorer receipt. |
 | CoinGecko | The funding screen requests a timestamped SOL price without transmitting a wallet address or balance. The app computes the USD reference locally. |
-| Private multisig | Two Android installations independently reviewed a synthetic shielded 0.2 SOL proposal. A single share failed. Both installations verified the same group signature. [Repeat the check](docs/evidence/README.md). |
+| Private multisig | A physical Solana Saga and a separate Android emulator independently reviewed a synthetic shielded 0.2 SOL proposal. A single share failed. Both installations verified the same group signature. [Repeat the check](docs/evidence/README.md). |
 | Price alerts | A market crossing triggers an Android notification. Targets remain on the device. Judges can exercise the crossing with two deterministic samples. |
 | Offline signer | A second device can verify the signature on a Zigs request over QR. That signature alone does not settle a payment. |
 | NFC | Read or write an invite or payment request on a compatible NFC tag, or display the QR fallback. |
