@@ -11,7 +11,7 @@ Zigs is a native Android (Kotlin + Jetpack Compose) private neobank powered by t
 
 ## Screenshots
 
-| Solana Seeker Edition Launch | Welcome (Seeker Connect) | Connected (Devnet default) | Offline Seeker Signer |
+| Solana Seeker Edition Launch | Welcome (Seeker Connect) | Connected on Devnet | Offline Seeker Signer |
 | :---: | :---: | :---: | :---: |
 | ![Launch](docs/screenshots/00_seeker_splash.png) | ![Welcome](docs/screenshots/01_welcome.png) | ![Connected](docs/screenshots/04_connected.png) | ![Offline Signer](docs/screenshots/05_offline_signer.png) |
 
@@ -35,10 +35,10 @@ cd app/src/main/jniLibs && sha256sum -c SHA256SUMS
 
 ## How Solana Mobile is used
 
-### 1. Seeker Connect & Fund from Seeker (`Devnet` default, `Mainnet` supported)
+### 1. Seeker Connect & Fund from Seeker
 - Uses `com.solanamobile:seeker-connect:0.2.0` and `com.solanamobile:seeker-connect-compose:0.2.0` (`SeekerConnectButton`, `SeekerConnectDialogs`, `WalletAvailability`).
 - Detects `CERTIFIED` (Seeker Seed Vault Wallet), `OTHER` (Mobile Wallet Adapter wallets, including Fake Wallet), or `NONE`.
-- **Fund from Seeker** defaults to **Solana Devnet** so judges can test with free test SOL without moving real funds. Mainnet is selectable in one tap with clear warnings.
+- A fresh install starts on **Mainnet**. To test with free SOL, select **Devnet · test SOL** in the **Wallet** panel before connecting.
 - Builds deterministic Solana System Program transfer transactions (`SolanaTransfer.kt`), hands them to the connected wallet for approval via `signAndSendTransactions`, polls confirmation on Solana JSON-RPC, and links to Solana Explorer.
 
 ### 2. Seeker Genesis Token Verification & Permanent Complimentary Pro
@@ -69,9 +69,10 @@ cd app/src/main/jniLibs && sha256sum -c SHA256SUMS
 ### Judge Quick-Start
 
 1. Install the APK linked above on a Seeker or on an Android device or emulator with [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) installed. Use a disposable wallet with devnet test SOL.
-2. Open **Zigs** and tap **Connect with Seeker**. Connect on **Devnet**.
-3. Open **Fund from Seeker**, review the transfer, approve it in the connected wallet, and wait for confirmation. Open the Solana Explorer link to see the devnet transaction.
-4. Open the portfolio chart to see CoinGecko-powered prices and USD values.
+2. Open **Zigs** and go to **Seeker Hub**. On the Welcome screen, tap **Connect with Seeker** to open the hub.
+3. In the **Wallet** panel, select **Devnet · test SOL** and check the network badge. Then tap **Connect with Seeker** in that panel and authorize in your test wallet.
+4. Open **Fund from Seeker**, review the transfer, approve it in the connected wallet, and wait for confirmation. Open the Solana Explorer link to see the devnet transaction.
+5. Open the portfolio chart to see CoinGecko-powered prices and USD values.
 
 To try the offline signer separately, open **Seeker** → **Open Offline Signer** → **Try air-gapped demo**.
 
@@ -130,7 +131,7 @@ Outputs:
 ### 3. Test with Fake Wallet (Emulator or Any Android Phone)
 1. Install [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) on an Android emulator or device.
 2. Install `app-debug.apk` (`adb install app/build/outputs/apk/debug/app-debug.apk`).
-3. Open **Zigs** → tap **Connect with Seeker** → connect via Fake Wallet on **Devnet** → test **Fund from Seeker**. Once a wallet is open, CoinGecko powers the in-app portfolio price chart and USD balances.
+3. Follow the [Judge Quick-Start](#judge-quick-start). In **Seeker Hub**, select **Devnet · test SOL** before connecting, then authorize in Fake Wallet and test **Fund from Seeker**. Once a wallet is open, CoinGecko powers the in-app portfolio price chart and USD balances.
 4. Note: Fake Wallet does not hold a mainnet Seeker Genesis Token, so Genesis Token verification returns the expected "no Seeker Genesis Token" message on an emulator and unlocks complimentary Pro on a real Seeker.
 
 ---
