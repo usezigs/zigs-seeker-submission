@@ -8,7 +8,7 @@ Choose 2-of-3 for that protection. Solo mode requires only one signer.
 
 ## Try the app without funds
 
-Install the [judge APK](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.9-seeker/zigs-seeker-v1.0.9-demo.apk), then add **Zigs prices** to the Android launcher. Tap a price to set an above or below target, or choose 5% from the current quote. The phone compares fresh CoinGecko observations locally and can notify you without opening your wallet. Tap **HIDE** on the widget to mask prices.
+Install the [judge APK](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.10-seeker/zigs-seeker-v1.0.10-demo.apk), then add **Zigs prices** to the Android launcher. Tap a price to set an above or below target, or choose 5% from the current quote. The phone compares fresh CoinGecko observations locally and can notify you without opening your wallet. Tap **HIDE** on the widget to mask prices.
 
 ## Try a Devnet transfer
 

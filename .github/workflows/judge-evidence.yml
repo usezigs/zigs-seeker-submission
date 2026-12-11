@@ -27,4 +27,4 @@ jobs:
       - name: Install Android compile platform
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"'
       - name: Test Kotlin and build the isolated demo
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug -PzigsJudgeInstall=true -PzigsVersionCode=109 -PzigsVersionName=1.0.9-seeker
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug -PzigsJudgeInstall=true -PzigsVersionCode=110 -PzigsVersionName=1.0.10-seeker

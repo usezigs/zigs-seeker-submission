@@ -28,6 +28,35 @@ internal fun referenceUsd(amount: String, rate: Double?): String? {
     return if (value < BigDecimal("0.01")) "< $0.01" else "$" + value.setScale(2, RoundingMode.HALF_UP).toPlainString()
 }
 
+internal fun offlineQuote(prices: MarketPrices?, amount: String, asset: String, now: Long): String {
+    val coin = when (asset.uppercase(java.util.Locale.ROOT)) {
+        "SOL" -> prices?.sol
+        "ZEC" -> prices?.zec
+        "USDC" -> prices?.usdc
+        else -> null
+    }
+    val age = quoteAge(coin, now)
+    if (coin == null || age == QuoteAge.Missing) return "CoinGecko price unavailable"
+    val updated = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.LONG).format(Date(coin.updatedAt))
+    if (age == QuoteAge.Stale) return "CoinGecko price expired · $updated"
+    val value = referenceUsd(amount.trim(), coin.usd) ?: return "USD estimate unavailable"
+    return "≈ $value USD · Cached CoinGecko price · $updated"
+}
+
+@Composable
+internal fun rememberOfflineQuote(amount: String, asset: String): String {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prices = remember(context) { MarketWatch(context).last() }
+    // Re-evaluate the timestamp while a signer is reading, including after device sleep.
+    val now by produceState(System.currentTimeMillis(), prices) {
+        while (true) {
+            value = System.currentTimeMillis()
+            delay(1_000)
+        }
+    }
+    return remember(prices, amount, asset, now) { offlineQuote(prices, amount, asset, now) }
+}
+
 internal data class FundingQuote(val coin: CoinPrice?, val now: Long, val loading: Boolean,
     val failed: Boolean, val retry: () -> Unit)
 

@@ -30,17 +30,21 @@ class SeekerFeaturesTest {
     }
 
     @Test
-    fun coinGeckoUsdPreviewFormatsAndRejectsInvalidAmounts() {
-        val prices = MarketPrices(
-            sol = CoinPrice(150.0, 2.5),
-            zec = CoinPrice(40.0, -1.0),
-            usdc = CoinPrice(1.0, 0.0),
-            fetchedAt = 1_700_000_000_000L,
-            attribution = "Price data by CoinGecko API",
-        )
-        assertEquals("≈ $37.50 USD · CoinGecko", formatCoinGeckoUsdPreview(prices, "0.25", "SOL"))
-        assertEquals("≈ $80.00 USD · CoinGecko", formatCoinGeckoUsdPreview(prices, "2", "ZEC"))
-        assertNull(formatCoinGeckoUsdPreview(prices, "0", "SOL"))
-        assertNull(formatCoinGeckoUsdPreview(null, "1.0", "SOL"))
+    fun offlineQuotesUseTheAssetTimestampAndExpireWhileBeingReviewed() {
+        val fetched = 1_700_000_000_000L
+        val prices = MarketPrices(CoinPrice(150.0, 2.5, fetched), CoinPrice(40.0, null, fetched - 300_001),
+            CoinPrice(1.0, null), fetched, "Price data by CoinGecko API")
+        val fresh = offlineQuote(prices, "0.25", "SOL", fetched + 300_000)
+        assertTrue(fresh.startsWith("≈ $37.50 USD · Cached CoinGecko price · "))
+        val expired = offlineQuote(prices, "0.25", "SOL", fetched + 300_001)
+        assertTrue(expired.startsWith("CoinGecko price expired · "))
+        assertTrue(expired.substringAfter(" · ") == fresh.substringAfterLast(" · "))
+        assertTrue(offlineQuote(prices, "2", "ZEC", fetched).startsWith("CoinGecko price expired"))
+        assertTrue(offlineQuote(prices, "0.000001", "sol", fetched).startsWith("≈ < $0.01"))
+        assertEquals("USD estimate unavailable", offlineQuote(prices, "0", "SOL", fetched))
+        for (symbol in listOf("USDC", "UNKNOWN"))
+            assertEquals("CoinGecko price unavailable", offlineQuote(prices, "1", symbol, fetched))
+        assertEquals("CoinGecko price unavailable", offlineQuote(null, "1", "SOL", fetched))
+        assertEquals("CoinGecko price unavailable", offlineQuote(prices, "1", "SOL", fetched - 30_001))
     }
 }

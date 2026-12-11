@@ -25,9 +25,9 @@ internal sealed interface PrivateSolanaFunds {
 
 internal class PrivateSolanaHistory(
     private val client: OkHttpClient,
-    provider: HttpUrl,
+    private val provider: HttpUrl,
     private val origin: String? = null,
-    private val indexer: HttpUrl = provider.newBuilder().encodedPath("/v1/spr").build(),
+    private val indexer: HttpUrl? = null,
 ) {
     private val chain = PublicSolanaRpc(client, provider, origin)
 
@@ -117,7 +117,8 @@ internal class PrivateSolanaHistory(
         val method = step.getString("method")
         require(method in historyMethods)
         val payload = doc("jsonrpc" to "2.0", "id" to 1, "method" to method, "params" to step.getJSONObject("params"))
-        val request = Request.Builder().url(indexer).post(payload.toString().toRequestBody("application/json".toMediaType()))
+        val target = indexer ?: provider.newBuilder().encodedPath("/v1/spr").addPathSegment(method).build()
+        val request = Request.Builder().url(target).post(payload.toString().toRequestBody("application/json".toMediaType()))
             .apply { origin?.let { header("Origin", it) } }.build()
         return client.newCall(request).execute().use { response ->
             require(response.isSuccessful) { "The private Solana indexer did not answer." }

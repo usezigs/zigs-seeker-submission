@@ -144,7 +144,6 @@ private fun OfflineSignerPanel(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val hwBus = LocalHardwareConfirm.current
-    val cachedPrices = remember(context) { MarketWatch(context).last() }
     val assembler = remember { AirgapFrames.Assembler() }
     var scanning by remember { mutableStateOf(false) }
     var scanProgress by remember { mutableStateOf<String?>(null) }
@@ -375,10 +374,10 @@ private fun OfflineSignerPanel(
             }
 
             request?.let { req ->
-                val usdPreview = formatCoinGeckoUsdPreview(cachedPrices, req.amount, req.asset)
                 WalletFact("Wallet", req.wallet)
                 WalletFact("Network", req.network)
-                WalletFact("Amount", if (usdPreview != null) "${req.amount} ${req.asset} ($usdPreview)" else "${req.amount} ${req.asset}")
+                WalletFact("Amount", "${req.amount} ${req.asset}")
+                WalletFact("USD reference", rememberOfflineQuote(req.amount, req.asset))
                 WalletFact("Recipient", req.recipient.take(8) + "…" + req.recipient.takeLast(6))
                 if (req.memo.isNotEmpty()) WalletFact("Memo", req.memo)
                 WalletFact("SHA-256 digest", req.digestHex.take(16) + "…")

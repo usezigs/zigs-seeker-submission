@@ -2,9 +2,9 @@
 
 **A private neobank in your pocket.** Set a price alert without opening your wallet. When it’s time to fund the wallet, see the USD reference before signing. For shared custody, choose any two of three devices to approve a private payment.
 
-[**Install the Android demo**](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.9-seeker/zigs-seeker-v1.0.9-demo.apk) · [Watch the YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Submission summary](SUBMISSION.md)
+[**Install the Android demo**](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.10-seeker/zigs-seeker-v1.0.10-demo.apk) · [Watch the YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Submission summary](SUBMISSION.md)
 
-Judge build `v1.0.9-seeker` · APK SHA-256 `a2207adc9f6af0e6443775005f6fa1c1c831e7cb2edad98bb9e414f79d35d951`
+Judge build `v1.0.10-seeker` · APK SHA-256 `c15dadd459bca6fba6bb8a9c6c0093c0e70812a2f55f6944eee2061f995a5136`
 
 ## What to try first
 
@@ -15,6 +15,9 @@ Judge build `v1.0.9-seeker` · APK SHA-256 `a2207adc9f6af0e6443775005f6fa1c1c831
 | A laptop with Node.js | Run `node scripts/verify-private-approval.mjs` from this checkout. No install or account needed. | Independent verification of the Android group signature over a synthetic private payment. Changing the proposal body invalidates the signature. |
 
 ## What has been demonstrated
+
+- **Offline price review in v1.0.10.** Both review screens show the asset’s cached CoinGecko source date and time. After five minutes the estimate expires and the USD amount disappears. The amount in the asset remains available for review.
+- **Private Devnet settlement.** The current Devnet shielded pool was upgraded on December 11. This build refuses to prove against that unverified revision. The separate public Devnet funding flow is available.
 
 - **Public funding on Android.** In the earlier `v1.0.8-seeker` demo, Solana Mobile Fake Wallet signed **0.001 Devnet SOL** to the Zigs fee account. The transfer finalized with a **0.000005 SOL** fee. [Inspect the disposable receipt](https://explorer.solana.com/tx/4Qy4jY4GEhJ5r8bLz51zHZ3kBdm19BT6tPenNt4CeLwGKAPXFMe3XVKL4Exrrg4fwFEHLjSw4xsJgRn6349CutnQ?cluster=devnet). It records a public transfer of test tokens.
 - **Private payment approval in v1.0.9.** A **physical Solana Saga and an Android emulator** running the judge APK reviewed a synthetic **0.2 SOL** shielded payment. A separate pair of emulators repeated the same test. Each refused to aggregate with one signature share. Both verified the same signature once the two contributions were exchanged. This test used public test keys, a fixed chain snapshot and no funds. It did not broadcast a payment. [Reproduce the test and inspect the evidence](docs/evidence/README.md).

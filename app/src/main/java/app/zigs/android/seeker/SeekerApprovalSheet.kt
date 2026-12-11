@@ -29,14 +29,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -49,15 +47,6 @@ import app.zigs.android.WalletAction
 import app.zigs.android.WalletFact
 import app.zigs.android.ZigsHapticGrammar
 import app.zigs.android.ZigsSlideToConfirm
-import java.util.Locale
-
-// #18: Formats a live CoinGecko USD estimate using locally cached prices (zero extra network calls).
-internal fun formatCoinGeckoUsdPreview(prices: MarketPrices?, amount: String, asset: String): String? {
-    val qty = amount.trim().toDoubleOrNull() ?: return null
-    val unitUsd = prices?.price(asset.lowercase(Locale.US)) ?: return null
-    if (!qty.isFinite() || !unitUsd.isFinite() || !(qty * unitUsd).isFinite() || qty <= 0.0 || unitUsd <= 0.0) return null
-    return String.format(Locale.US, "≈ $%,.2f USD · CoinGecko", qty * unitUsd)
-}
 
 // #2: Hardware attestation pill stamped on Seeker-signed receipts.
 @Composable
@@ -94,9 +83,7 @@ internal fun SeekerApprovalSheet(
     onApprove: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val cachedPrices = remember(context) { MarketWatch(context).last() }
-    val usdPreview = remember(cachedPrices, amount, asset) { formatCoinGeckoUsdPreview(cachedPrices, amount, asset) }
+
 
     val pulse = rememberInfiniteTransition(label = "seekerPulse")
     val ring by pulse.animateFloat(
@@ -167,8 +154,8 @@ internal fun SeekerApprovalSheet(
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("$amount $asset", color = Color.White, style = MaterialTheme.typography.headlineMedium)
-                    if (fundingQuote != null) fundingQuote() else usdPreview?.let {
-                        Text(it, color = SeekerColors.mint, style = MaterialTheme.typography.labelMedium)
+                    if (fundingQuote != null) fundingQuote() else {
+                        Text(rememberOfflineQuote(amount, asset), color = SeekerColors.mint, style = MaterialTheme.typography.labelMedium)
                     }
                 }
 

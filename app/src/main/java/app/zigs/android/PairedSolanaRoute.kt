@@ -40,7 +40,7 @@ internal class PairedSolanaRoute(
     private val client = transport.newBuilder().dispatcher(Dispatcher())
         .apply { interceptors().add(0, scope) }.build()
     private val rpc = PublicSolanaRpc(client, endpoint)
-    val history = PrivateSolanaHistory(client, endpoint)
+    val history = PrivateSolanaHistory(client, endpoint, indexer = endpoint.newBuilder().encodedPath(indexPath).build())
 
     fun verify() {
         rpc.verifyGenesis(SolanaSetupMode.PrivateMainnet.config().getString("genesis"))
