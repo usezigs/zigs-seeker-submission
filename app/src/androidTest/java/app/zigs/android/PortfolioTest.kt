@@ -153,18 +153,19 @@ class PortfolioTest {
 
     @Test
     fun requestsOnlyTheSharedPriceFeedAndRejectsBadQuotes() {
-        var calls = 0
+        val paths = mutableListOf<String>()
         var valid = true
         val client = OkHttpClient.Builder().addInterceptor { chain ->
-            calls++
             val request = chain.request()
             assertEquals("GET", request.method)
-            assertEquals("/portfolio/prices", request.url.encodedPath)
+            paths.add(request.url.encodedPath)
+            val primary = request.url.encodedPath == "/api/market/prices"
+            assertTrue(primary || request.url.encodedPath == "/portfolio/prices")
             assertNull(request.url.query)
             assertNull(request.body)
             assertNull(request.header("Authorization"))
             assertNull(request.header("Cookie"))
-            val response = doc("source" to "kraken", "prices" to doc(
+            val response = doc("source" to (if (primary) "coingecko" else "kraken"), "prices" to doc(
                 "zec" to doc("usd" to (if (valid) 42.375 else -1), "at" to now),
                 "sol" to doc("usd" to 88, "at" to now - 400_000),
                 "usdc" to doc("usd" to 1, "at" to now + 90_000)))
@@ -173,16 +174,16 @@ class PortfolioTest {
         }.build()
         val prices = PortfolioPrices(client, "https://example.invalid/groups/synthetic?key=synthetic".toHttpUrl())
         val first = prices.read(now)
-        assertEquals("kraken", first.source)
+        assertEquals("coingecko", first.source)
         assertEquals(mapOf(OverviewAsset.Zec to PortfolioPrice(BigDecimal("42.375"), now)), first.prices)
         assertEquals(first, prices.read(now + 59_999))
-        assertEquals(1, calls)
+        assertEquals(listOf("/api/market/prices"), paths)
         valid = false
         assertTrue(prices.read(now + 60_000).unavailable)
-        assertEquals(2, calls)
+        assertEquals(listOf("/api/market/prices", "/api/market/prices", "/portfolio/prices"), paths)
         valid = true
         assertFalse(prices.read(now + 65_000, retry = true).unavailable)
-        assertEquals(3, calls)
+        assertEquals(listOf("/api/market/prices", "/api/market/prices", "/portfolio/prices", "/api/market/prices"), paths)
     }
 
     @Test

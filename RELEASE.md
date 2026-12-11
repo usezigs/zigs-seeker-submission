@@ -6,21 +6,21 @@ owner still has to supply. Nothing here creates accounts, uploads builds or hand
 ## Build a release bundle
 
 ```sh
-./android/gradlew -p android :app:bundleRelease \
+./gradlew :app:bundleRelease \
   -PzigsVersionCode=2 -PzigsVersionName=0.2.0
-# -> android/app/build/outputs/bundle/release/app-release.aab
+# -> app/build/outputs/bundle/release/app-release.aab
 ```
 
 ### Upload key
 
 The release build signs with the upload key when all four values are set, either as
-environment variables or in `android/keystore.properties` (git-ignored, as are `*.jks` and
+environment variables or in `keystore.properties` (git-ignored, as are `*.jks` and
 `*.keystore`). Environment variables take precedence. Setting only some values fails the build.
 With none set, the bundle is built unsigned.
 
 | Environment variable | `keystore.properties` key |
 | --- | --- |
-| `ZIGS_UPLOAD_STORE_FILE` | `storeFile` (absolute, or relative to `android/`) |
+| `ZIGS_UPLOAD_STORE_FILE` | `storeFile` (absolute, or relative to the project root) |
 | `ZIGS_UPLOAD_STORE_PASSWORD` | `storePassword` |
 | `ZIGS_UPLOAD_KEY_ALIAS` | `keyAlias` |
 | `ZIGS_UPLOAD_KEY_PASSWORD` | `keyPassword` |
@@ -147,12 +147,12 @@ key fingerprint is the one users' devices see. Serve the file over HTTPS with
 Run these after changing the build. Use a throwaway key that is never committed.
 
 ```sh
-./android/gradlew -p android :app:bundleRelease
-jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
-java -jar bundletool.jar build-apks --bundle=android/app/build/outputs/bundle/release/app-release.aab \
+./gradlew :app:bundleRelease
+jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+java -jar bundletool.jar build-apks --bundle=app/build/outputs/bundle/release/app-release.aab \
   --output=zigs.apks --ks=<throwaway.jks> --ks-key-alias=<alias>
 java -jar bundletool.jar install-apks --apks=zigs.apks
-adb shell am start -W -n app.zigs.android/.MainActivity
+adb shell am start -W -n app.zigs.seeker/app.zigs.android.MainActivity
 ```
 
 To check 16 KB alignment, unzip the bundle and run

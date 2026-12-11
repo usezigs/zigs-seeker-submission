@@ -166,16 +166,16 @@ internal fun SeekerScreen(
     WalletPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SeekerLabel(4, "Offline signer")
-            Text("Air-gapped QR co-signer", style = MaterialTheme.typography.titleMedium)
-            QuietText("Turn an Airplane Mode Seeker into an offline hardware co-signer using camera QR codes and Seed Vault.")
+            Text("Offline request approval", style = MaterialTheme.typography.titleMedium)
+            QuietText("Review a request in Airplane Mode and sign it over QR. Verifying the request does not submit a payment.")
             WalletAction("Open Offline Signer", primary = false, action = openAirgap)
         }
     }
     WalletPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SeekerLabel(5, "NFC tap")
-            Text("Tap-to-pair & tap-to-pay", style = MaterialTheme.typography.titleMedium)
-            QuietText("Hold two Seekers back-to-back to exchange threshold pairing codes or pass a direct payment request.")
+            Text("Pairing and payment requests", style = MaterialTheme.typography.titleMedium)
+            QuietText("Read or write a pairing invite or payment request on an NFC tag, or show its QR code.")
             WalletAction("Open Seeker NFC", primary = false, action = openNfc)
         }
     }
@@ -294,9 +294,8 @@ private fun ProPanel(state: SeekerState, walletIds: List<String>, activeWallet: 
 
 @Composable
 private fun FundPanel(state: SeekerState, targets: List<FundTarget>, fund: (String, String) -> Unit) {
-    val context = LocalContext.current
-    val cachedPrices = remember(context) { MarketWatch(context).last() }
-    var amount by rememberSaveable { mutableStateOf("0.1") }
+    val quote = rememberFundingQuote()
+    var amount by rememberSaveable { mutableStateOf("0.001") }
     var custom by rememberSaveable { mutableStateOf("") }
     var showApproval by remember { mutableStateOf(false) }
     val matching = targets.filter { it.network == state.network }
@@ -310,7 +309,8 @@ private fun FundPanel(state: SeekerState, targets: List<FundTarget>, fund: (Stri
             asset = "SOL",
             recipient = destination,
             network = state.network.label,
-            isSeedVault = state.availability == WalletAvailability.CERTIFIED,
+            connectedWallet = true,
+            fundingQuote = { FundingQuoteView(quote, amount, state.network, Color.White) },
             onApprove = {
                 showApproval = false
                 fund(destination, amount)
@@ -333,7 +333,7 @@ private fun FundPanel(state: SeekerState, targets: List<FundTarget>, fund: (Stri
                 modifier = Modifier.fillMaxWidth())
             if (chosen == null) WalletField(custom, { custom = it.trim() }, "Solana address or name.skr", state.busy)
             WalletField(amount, { amount = it }, "Amount in SOL", state.busy, keyboard = KeyboardType.Decimal)
-            formatCoinGeckoUsdPreview(cachedPrices, amount, "SOL")?.let { QuietText(it) }
+            FundingQuoteView(quote, amount, state.network)
             WalletAction("Review in wallet", enabled = !state.busy && destination.isNotEmpty() && amount.isNotEmpty()) {
                 showApproval = true
             }
@@ -341,11 +341,11 @@ private fun FundPanel(state: SeekerState, targets: List<FundTarget>, fund: (Stri
                 is FundingStatus.Sent -> {
                     if (funding.confirmed) {
                         SeekerAttestationBadge(
-                            if (state.availability == WalletAvailability.CERTIFIED) "seed_vault" else "mwa",
+                            "mwa",
                         )
                     }
                     StatusText(if (funding.confirmed) "Confirmed on Solana ${funding.network.name.lowercase()}."
-                        else "Submitted. Waiting for Solana to confirm…")
+                        else funding.statusNote ?: "Submitted. Waiting for Solana to confirm…")
                     ExactText(funding.signature)
                     ExplorerLink("View on Solana Explorer",
                         "https://explorer.solana.com/tx/${funding.signature}${funding.network.explorer}")

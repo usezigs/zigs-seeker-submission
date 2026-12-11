@@ -21,7 +21,7 @@ internal data class SignInChallenge(
 
 internal data class SeekerGrant(val granted: List<String>, val limit: Int)
 
-internal data class CoinPrice(val usd: Double?, val change24h: Double?)
+internal data class CoinPrice(val usd: Double?, val change24h: Double?, val updatedAt: Long = 0)
 
 internal data class MarketPrices(val sol: CoinPrice, val zec: CoinPrice, val usdc: CoinPrice, val fetchedAt: Long,
     val attribution: String)
@@ -64,12 +64,13 @@ internal class SeekerApi(private val base: String = BuildConfig.SEEKER_API) {
 
     suspend fun prices(): MarketPrices {
         val body = get("api/market/prices")
+        require(body.optString("source") == "coingecko") { "Unrecognized price source" }
         val prices = body.getJSONObject("prices")
-        fun coin(key: String) = prices.optJSONObject(key).let { CoinPrice(it?.number("usd"), it?.number("change24h")) }
+        fun coin(key: String) = prices.optJSONObject(key).let { CoinPrice(it?.number("usd"), it?.number("change24h"), it?.optLong("at") ?: 0L) }
         return MarketPrices(coin("sol"), coin("zec"), coin("usdc"), body.optLong("fetchedAt"), body.getString("attribution"))
     }
 
-    private suspend fun get(path: String) = call(Request.Builder().url(base + path).get().build())
+    private suspend fun get(path: String) = call(Request.Builder().url(base + path).header("Accept", "application/json").get().build())
 
     private suspend fun post(path: String, body: JSONObject) =
         call(Request.Builder().url(base + path).post(body.toString().toRequestBody(jsonType)).build())

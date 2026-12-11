@@ -1324,8 +1324,9 @@ class WalletTransfersTest {
         showWithScroll(activity) {
             scroll.set(it)
             if (review.value) CreateReview(form.copy(addPro = chosen.value), false, DeviceProtection.Unlocked,
-                setupOffer = offer) {} else ChooseWalletSetupPlan(offer, false, chosen.value, { chosen.value = it }, {},
-                { review.value = true }, {})
+                setupOffer = offer) {} else ChooseWalletSetupPlan(offer, false, chosen.value,
+                password = "", updatePassword = {}, choosePro = { chosen.value = it }, refresh = {},
+                next = { review.value = true }, openBusiness = {})
         }
         waitFor("Choose your wallet plan")
         waitFor("0.1 SOL one time")
@@ -1403,7 +1404,7 @@ class WalletTransfersTest {
         val display = mutableStateOf(standard)
         lateinit var wallet: WalletViewModel
         test.runOnMainSync { wallet = ViewModelProvider(activity)[WalletViewModel::class.java] }
-        show(activity, "Example plans") { WalletPlanScreen(display.value, wallet, {}, {}) }
+        show(activity, "Example plans") { WalletPlanScreen(display.value, wallet, openBusiness = {}, convert = {}) }
         waitFor("Wallet plan")
         waitFor("Individual")
         revealSwapTerm("0.2 SOL per wallet per month")

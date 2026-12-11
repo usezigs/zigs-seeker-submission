@@ -88,6 +88,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (providers.gradleProperty("zigsJudgeInstall").orNull == "true") {
+                applicationIdSuffix = ".demo"
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

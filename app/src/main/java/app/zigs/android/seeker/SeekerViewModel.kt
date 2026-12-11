@@ -39,8 +39,12 @@ internal enum class SeekerNetwork(val chain: String, val rpc: String, val label:
     Devnet("solana:devnet", "https://api.devnet.solana.com", "Devnet · test SOL", "?cluster=devnet"),
 }
 
+internal fun fundingNetwork(saved: String?): SeekerNetwork =
+    SeekerNetwork.entries.firstOrNull { it.name == saved } ?: SeekerNetwork.Devnet
+
 internal sealed interface FundingStatus {
-    data class Sent(val signature: String, val network: SeekerNetwork, val confirmed: Boolean) : FundingStatus
+    data class Sent(val signature: String, val network: SeekerNetwork, val confirmed: Boolean,
+        val statusNote: String? = null) : FundingStatus
     data class Failed(val reason: String) : FundingStatus
 }
 
@@ -49,7 +53,7 @@ internal enum class SeekerPage { Home, Airgap, Nfc }
 internal data class SeekerState(
     val page: SeekerPage? = null,
     val availability: WalletAvailability = WalletAvailability.NONE,
-    val network: SeekerNetwork = SeekerNetwork.Mainnet,
+    val network: SeekerNetwork = SeekerNetwork.Devnet,
     val address: String? = null,
     val domain: String? = null,
     val busy: Boolean = false,
@@ -74,9 +78,10 @@ internal class SeekerViewModel(application: Application) : AndroidViewModel(appl
             chain = network.chain), MwaSeekerLink(application),
             SharedPreferencesAuthorizationCache(application, "zigs-seeker-${network.name.lowercase()}"), dialogs)
     }
+    private val initialNetwork = fundingNetwork(prefs.getString("network", null))
     private val mutable = MutableStateFlow(SeekerState(
-        availability = connections.getValue(SeekerNetwork.Mainnet).walletAvailability(),
-        network = runCatching { SeekerNetwork.valueOf(prefs.getString("network", "")!!) }.getOrDefault(SeekerNetwork.Mainnet),
+        availability = connections.getValue(initialNetwork).walletAvailability(),
+        network = initialNetwork,
         verified = prefs.getBoolean("verified", false),
         proWallets = prefs.getStringSet("pro-wallets", emptySet()).orEmpty()))
     val state: StateFlow<SeekerState> = mutable.asStateFlow()
@@ -133,6 +138,7 @@ internal class SeekerViewModel(application: Application) : AndroidViewModel(appl
     fun disconnect() = run { connection().disconnect() }
 
     fun fund(host: ComponentActivity, destination: String, sol: String) = run {
+        mutable.update { it.copy(funding = null) }
         val network = state.value.network
         val link = connections.getValue(network)
         val from = (link.authorization.value ?: link.connect(host)).accounts.first().address
@@ -142,14 +148,23 @@ internal class SeekerViewModel(application: Application) : AndroidViewModel(appl
             SolanaRpc.latestBlockhash(network))
         val signature = Base58.encode(link.signAndSendTransactions(host, listOf(tx),
             SeekerSignAndSendOptions(commitment = "confirmed")).single())
-        mutable.update { it.copy(funding = FundingStatus.Sent(signature, network, confirmed = false)) }
-        repeat(20) {
-            if (SolanaRpc.confirmed(network, signature)) {
-                mutable.update { it.copy(funding = FundingStatus.Sent(signature, network, confirmed = true)) }
-                return@run
+        val receipt = FundingStatus.Sent(signature, network, confirmed = false)
+        mutable.update { it.copy(funding = receipt) }
+        var note = "Confirmation is still pending. Check Explorer before sending again."
+        for (attempt in 1..20) {
+            when (try { SolanaRpc.status(network, signature) } catch (_: SolanaRpcError) { null }) {
+                "confirmed" -> {
+                    mutable.update { it.copy(funding = receipt.copy(confirmed = true)) }
+                    return@run
+                }
+                "failed" -> {
+                    note = "The transaction failed on Solana. Open the receipt for details."
+                    break
+                }
+                else -> delay(1500)
             }
-            delay(1500)
         }
+        mutable.update { it.copy(funding = receipt.copy(statusNote = note)) }
     }
 
     // Seeker Genesis Tokens exist only on mainnet, so sign-in always uses the mainnet authorization.
@@ -196,7 +211,7 @@ internal class SeekerViewModel(application: Application) : AndroidViewModel(appl
         "AUTHORIZATION_DECLINED", "REQUEST_DECLINED", "CANCELLED" -> "You declined in your wallet. Nothing was sent."
         "NO_WALLET_FOUND" -> "No Solana wallet app is installed. On a Seeker, use Seed Vault Wallet."
         "ASSOCIATION_FAILED", "SESSION_CLOSED" -> "Zigs lost the connection to your wallet. Try again."
-        else -> "The wallet could not finish the request. Nothing was sent."
+        else -> "The wallet could not finish the request. Check wallet activity before trying again."
     }
 }
 
@@ -209,11 +224,11 @@ internal object SolanaRpc {
         Base58.publicKey(call(network, "getLatestBlockhash", JSONArray().put(JSONObject().put("commitment", "confirmed")))
             .getJSONObject("value").getString("blockhash"))
 
-    suspend fun confirmed(network: SeekerNetwork, signature: String): Boolean {
+    suspend fun status(network: SeekerNetwork, signature: String): String? {
         val status = call(network, "getSignatureStatuses", JSONArray().put(JSONArray().put(signature)))
-            .getJSONArray("value").optJSONObject(0) ?: return false
-        if (!status.isNull("err")) throw SolanaRpcError("The network rejected the payment. Nothing was moved.")
-        return status.optString("confirmationStatus") in setOf("confirmed", "finalized")
+            .getJSONArray("value").optJSONObject(0) ?: return null
+        if (!status.isNull("err")) return "failed"
+        return if (status.optString("confirmationStatus") in setOf("confirmed", "finalized")) "confirmed" else null
     }
 
     private suspend fun call(network: SeekerNetwork, method: String, params: JSONArray): JSONObject =

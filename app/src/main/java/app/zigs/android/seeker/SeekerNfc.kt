@@ -105,7 +105,7 @@ internal sealed interface SeekerNfcPayload {
 
 private enum class NfcMode(val label: String) {
     Pair("Tap to pair (#4)"),
-    Pay("Tap to pay (#5)"),
+    Pay("Payment request"),
 }
 
 @Composable
@@ -162,7 +162,7 @@ internal fun SeekerNfcScreen(defaultAddress: String?, defaultWallet: String?) {
                         }
                         ndef.close()
                     }.onFailure {
-                        activity.runOnUiThread { status = "Could not read NFC tag. Hold the phones together steadily." }
+                        activity.runOnUiThread { status = "Could not read NFC tag. Hold the NFC tag steady." }
                     }
                 }
             }, flags, null)
@@ -175,7 +175,7 @@ internal fun SeekerNfcScreen(defaultAddress: String?, defaultWallet: String?) {
     }
 
     ScreenTitle("Seeker NFC Tap",
-        "Tap two Seekers together to pair threshold co-signers or pass a direct payment request.")
+        "Share a pairing invite or payment request using a writable NFC tag or QR code.")
 
     NfcRadarCard(active = listening || nfcReady)
 
@@ -188,7 +188,7 @@ internal fun SeekerNfcScreen(defaultAddress: String?, defaultWallet: String?) {
                 text = when {
                     adapter == null -> "No NFC hardware on this device (QR fallback ready)"
                     !adapter.isEnabled -> "NFC is turned off · enable NFC in Android Settings"
-                    listening -> "NFC active · hold another Seeker to the back of this phone"
+                    listening -> "NFC active · hold an NFC tag to the back of this phone"
                     else -> "NFC hardware ready"
                 },
                 color = fg,
@@ -214,7 +214,7 @@ internal fun SeekerNfcScreen(defaultAddress: String?, defaultWallet: String?) {
 
     WalletPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SeekerLabel(2, if (mode == NfcMode.Pair) "Tap to pair co-signer" else "Tap to pay")
+            SeekerLabel(2, if (mode == NfcMode.Pair) "Tap to pair co-signer" else "Share payment request")
             if (mode == NfcMode.Pair) {
                 WalletField(walletName, { walletName = it }, "Wallet name", false)
                 WalletField(inviteCode, { inviteCode = it }, "Co-signer pairing code", false)
@@ -232,7 +232,7 @@ internal fun SeekerNfcScreen(defaultAddress: String?, defaultWallet: String?) {
                 WalletAction(if (listening) "Stop NFC listening" else "Start NFC tap") {
                     ZigsHapticGrammar.tick(view)
                     listening = !listening
-                    status = if (listening) "Hold another Seeker back-to-back to transfer." else null
+                    status = if (listening) "Hold a compatible NFC tag steady to read or write the request." else null
                 }
             }
 

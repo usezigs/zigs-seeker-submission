@@ -55,7 +55,7 @@ import java.util.Locale
 internal fun formatCoinGeckoUsdPreview(prices: MarketPrices?, amount: String, asset: String): String? {
     val qty = amount.trim().toDoubleOrNull() ?: return null
     val unitUsd = prices?.price(asset.lowercase(Locale.US)) ?: return null
-    if (qty <= 0.0 || unitUsd <= 0.0) return null
+    if (!qty.isFinite() || !unitUsd.isFinite() || !(qty * unitUsd).isFinite() || qty <= 0.0 || unitUsd <= 0.0) return null
     return String.format(Locale.US, "≈ $%,.2f USD · CoinGecko", qty * unitUsd)
 }
 
@@ -64,7 +64,11 @@ internal fun formatCoinGeckoUsdPreview(prices: MarketPrices?, amount: String, as
 internal fun SeekerAttestationBadge(hardware: String, modifier: Modifier = Modifier) {
     val isHardware = hardware == "seed_vault"
     val bg = if (isHardware) SeekerColors.mint else SeekerColors.lavender
-    val label = if (isHardware) "Signed on Seeker Seed Vault" else "Signed with Emulator Test Key"
+    val label = when (hardware) {
+        "seed_vault" -> "Signed on Seeker Seed Vault"
+        "mwa" -> "Signed by connected wallet"
+        else -> "Signed with emulator test key"
+    }
     Text(
         text = label,
         color = SeekerColors.ink,
@@ -85,6 +89,8 @@ internal fun SeekerApprovalSheet(
     network: String,
     digestHex: String? = null,
     isSeedVault: Boolean = true,
+    connectedWallet: Boolean = false,
+    fundingQuote: (@Composable () -> Unit)? = null,
     onApprove: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -150,7 +156,7 @@ internal fun SeekerApprovalSheet(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
-                    text = if (isSeedVault) "SEEKER HARDWARE APPROVAL" else "EMULATOR APPROVAL PREVIEW",
+                    text = if (connectedWallet) "WALLET APPROVAL" else if (isSeedVault) "SEEKER HARDWARE APPROVAL" else "EMULATOR APPROVAL PREVIEW",
                     color = SeekerColors.mint,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
@@ -161,13 +167,13 @@ internal fun SeekerApprovalSheet(
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("$amount $asset", color = Color.White, style = MaterialTheme.typography.headlineMedium)
-                    usdPreview?.let {
+                    if (fundingQuote != null) fundingQuote() else usdPreview?.let {
                         Text(it, color = SeekerColors.mint, style = MaterialTheme.typography.labelMedium)
                     }
                 }
 
                 WalletFact("Network", network)
-                WalletFact("Recipient", if (recipient.length > 20) "${recipient.take(8)}…${recipient.takeLast(8)}" else recipient)
+                WalletFact("Recipient", recipient)
                 digestHex?.let { WalletFact("SHA-256 digest", it.take(18) + "…") }
 
                 Row(
@@ -188,15 +194,16 @@ internal fun SeekerApprovalSheet(
                     )
                     Spacer(Modifier.width(10.dp))
                     QuietText(
-                        if (isSeedVault) "Press Approve, then confirm with fingerprint + power-button double-tap on your Seeker."
+                        if (connectedWallet) "Review the amount, recipient and network in your connected wallet before signing."
+                        else if (isSeedVault) "Press Approve, then confirm with fingerprint + power-button double-tap on your Seeker."
                         else "Confirm below to sign with the local emulator test key.",
                     )
                 }
 
                 val view = LocalView.current
-                val approveLabel = if (isSeedVault) "Approve on Seed Vault" else "Approve & sign"
+                val approveLabel = if (connectedWallet) "Continue to wallet" else if (isSeedVault) "Approve on Seed Vault" else "Approve & sign"
                 ZigsSlideToConfirm(
-                    label = if (isSeedVault) "Slide to sign on Seed Vault" else "Slide to approve & sign",
+                    label = if (connectedWallet) "Slide to open wallet" else if (isSeedVault) "Slide to sign on Seed Vault" else "Slide to approve & sign",
                     onConfirm = onApprove,
                 )
                 TextButton(
