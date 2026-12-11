@@ -4,7 +4,7 @@
 
 > **Installable APK (`v1.0.8-seeker`):** [Download `zigs-seeker-v1.0.8-demo.apk`](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.8-seeker/zigs-seeker-v1.0.8-demo.apk) · [All Releases](https://github.com/usezigs/zigs-seeker-submission/releases/tag/v1.0.8-seeker) · SHA-256: `8423d2255672cafa41925213fab8e08c80816dd2e24b055ae291200f4f4ee93a`
 
-[Watch the showcase on YouTube (1:49)](https://youtu.be/GeTaw1I0nfc) · [Watch the verified Devnet walkthrough (2:50 MP4)](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.8-seeker/zigs-seeker-dark-demo.mp4) · [Try the Devnet funding flow](#judge-quick-start) · [What the submission demonstrates](SUBMISSION.md)
+[Watch the showcase on YouTube (1:49)](https://youtu.be/GeTaw1I0nfc) · [Try the Devnet funding flow](#judge-quick-start) · [What the submission demonstrates](SUBMISSION.md)
 
 CoinGecko supplies public market prices. Zigs calculates the value on your phone, so checking the USD equivalent does not share your address or holdings with the price service. The funding transfer shown in the demo is public on Devnet.
 
@@ -28,7 +28,7 @@ node scripts/verify-devnet-transfer.mjs SIGNATURE SENDER RECIPIENT 1000000
 | Home-screen widget | The installed widget displayed fresh SOL and ZEC prices with CoinGecko attribution on an Android emulator. A tap masked both lines. No wallet address or holdings were required. |
 | Worker tests | 10 passed, including sign-in verification, claim limits, and a cached CoinGecko request restricted to public market data. |
 
-The hardware Seed Vault signing, two-phone NFC exchange, and live yield deposits were outside this test run. The video identifies the external signer and the simulated Earn screens.
+The hardware Seed Vault signing, two-phone NFC exchange, and live yield deposits were outside this test run.
 
 ## Screenshots
 

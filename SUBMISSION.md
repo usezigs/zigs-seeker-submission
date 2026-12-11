@@ -4,7 +4,7 @@ Zigs is a private neobank in your pocket. It is designed for someone who wants t
 check their balance discreetly and require a second device to approve spending.
 Choose 2-of-3 for that protection. Solo mode requires only one signer.
 
-[YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Recorded Devnet walkthrough](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.8-seeker/zigs-seeker-dark-demo.mp4) · [Finalized demo receipt](https://explorer.solana.com/tx/4Qy4jY4GEhJ5r8bLz51zHZ3kBdm19BT6tPenNt4CeLwGKAPXFMe3XVKL4Exrrg4fwFEHLjSw4xsJgRn6349CutnQ?cluster=devnet)
+[YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Finalized demo receipt](https://explorer.solana.com/tx/4Qy4jY4GEhJ5r8bLz51zHZ3kBdm19BT6tPenNt4CeLwGKAPXFMe3XVKL4Exrrg4fwFEHLjSw4xsJgRn6349CutnQ?cluster=devnet)
 
 ## What to try
 
