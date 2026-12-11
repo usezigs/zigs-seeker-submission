@@ -856,6 +856,7 @@ internal fun ChooseNetwork(network: WalletNetwork, change: (WalletNetwork) -> Un
     val isDark = scheme.background.luminance() < 0.25f
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Network", style = MaterialTheme.typography.titleMedium)
+        QuietText("For a trial wallet, Testnet uses Zcash test funds and Solana Devnet. Select Devnet again before connecting an external Solana wallet.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 Triple(WalletNetwork.Mainnet, "Mainnet", "Real funds" to Color(0xFF14F195)),

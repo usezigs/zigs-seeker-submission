@@ -1,34 +1,25 @@
 # Zigs for Solana Seeker
 
-**A private neobank in your pocket.** Check balances discreetly and require two of your three devices to approve spending. Solo wallets use one signer.
+**A private neobank in your pocket.** Set a price alert without opening your wallet. When it’s time to fund the wallet, see the USD reference before signing. For shared custody, choose any two of three devices to approve a private payment.
 
-> **Installable APK (`v1.0.8-seeker`):** [Download `zigs-seeker-v1.0.8-demo.apk`](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.8-seeker/zigs-seeker-v1.0.8-demo.apk) · [All Releases](https://github.com/usezigs/zigs-seeker-submission/releases/tag/v1.0.8-seeker) · SHA-256: `8423d2255672cafa41925213fab8e08c80816dd2e24b055ae291200f4f4ee93a`
+[**Install the Android demo**](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.9-seeker/zigs-seeker-v1.0.9-demo.apk) · [Watch the YouTube showcase](https://youtu.be/GeTaw1I0nfc) · [Submission summary](SUBMISSION.md)
 
-[Watch the showcase on YouTube (1:49)](https://youtu.be/GeTaw1I0nfc) · [Try the Devnet funding flow](#judge-quick-start) · [What the submission demonstrates](SUBMISSION.md)
+Judge build `v1.0.9-seeker` · APK SHA-256 `a2207adc9f6af0e6443775005f6fa1c1c831e7cb2edad98bb9e414f79d35d951`
 
-CoinGecko supplies public market prices. Zigs calculates the value on your phone, so checking the USD equivalent does not share your address or holdings with the price service. The funding transfer shown in the demo is public on Devnet.
+## What to try first
 
-## Verified on a physical Seeker
+| If you have… | Try this | What you can see |
+| --- | --- | --- |
+| An Android phone, no wallet or tokens | Add **Zigs prices** to the launcher. Tap the price area, select SOL, ZEC or USDC and enter a USD target or start at 5% above or below the fresh quote. | The current CoinGecko price and source time. Android checks for crossings on this phone. No address, holdings or target go to CoinGecko. |
+| A compatible external wallet with Devnet SOL | Follow the [funding steps](#judge-quick-start). Select **Devnet · test SOL** in Zigs before connecting. | A timestamped reference before approval, an external wallet signature and a public Devnet receipt. |
+| A laptop with Node.js | Run `node scripts/verify-private-approval.mjs` from this checkout. No install or account needed. | Independent verification of the Android group signature over a synthetic private payment. Changing the proposal body invalidates the signature. |
 
-The judge APK was installed into a fresh, separate app sandbox. With the app in Dark mode and Solana Mobile Fake Wallet as the signer, Zigs displayed the CoinGecko SOL reference **before signing**. A transfer of **0.001 Devnet SOL** to the new Zigs wallet’s fee account finalized with a **0.000005 SOL** fee. The on-device receipt matched the transaction returned by Devnet RPC. This used free test tokens. [Inspect the finalized disposable transfer on Solana Explorer](https://explorer.solana.com/tx/4Qy4jY4GEhJ5r8bLz51zHZ3kBdm19BT6tPenNt4CeLwGKAPXFMe3XVKL4Exrrg4fwFEHLjSw4xsJgRn6349CutnQ?cluster=devnet).
+## What has been demonstrated
 
-To verify your own receipt, copy its public signature, sender and recipient from Explorer. Run the following command from the repo root, replacing the three placeholders.
-
-```sh
-node scripts/verify-devnet-transfer.mjs SIGNATURE SENDER RECIPIENT 1000000
-```
-
-### What was tested
-
-| Check | Result |
-| --- | --- |
-| Physical Seeker, isolated fresh install | Devnet selected on first launch, authorization in Fake Wallet, timestamped CoinGecko price on the review screen, external signing, cluster submission, finalized receipt. |
-| Android JVM tests | 15 passed across funding quotes, network selection, transfer encoding, QR signatures, and recovery-key derivation. |
-| Android instrumentation | 6 selected cases passed on an isolated emulator. Two synthetic device states completed setup for both chains and restored without network access. Five portfolio tests covered private history, price-source requests, stale values, and partial balances. |
-| Home-screen widget | The installed widget displayed fresh SOL and ZEC prices with CoinGecko attribution on an Android emulator. A tap masked both lines. No wallet address or holdings were required. |
-| Worker tests | 10 passed, including sign-in verification, claim limits, and a cached CoinGecko request restricted to public market data. |
-
-The hardware Seed Vault signing, two-phone NFC exchange, and live yield deposits were outside this test run.
+- **Public funding on Android.** In the earlier `v1.0.8-seeker` demo, Solana Mobile Fake Wallet signed **0.001 Devnet SOL** to the Zigs fee account. The transfer finalized with a **0.000005 SOL** fee. [Inspect the disposable receipt](https://explorer.solana.com/tx/4Qy4jY4GEhJ5r8bLz51zHZ3kBdm19BT6tPenNt4CeLwGKAPXFMe3XVKL4Exrrg4fwFEHLjSw4xsJgRn6349CutnQ?cluster=devnet). It records a public transfer of test tokens.
+- **Private payment approval in v1.0.9.** Two separate Android emulators running the judge APK reviewed a synthetic **0.2 SOL** shielded payment. Each refused to aggregate with one signature share. Both verified the same signature once the two contributions were exchanged. This test used public test keys, a fixed chain snapshot and no funds. It did not broadcast a payment. [Reproduce the test and inspect the evidence](docs/evidence/README.md).
+- **Local price alerts.** The judge build fetched a timestamped quote and 24-hour change. On an emulator, the native editor saved and removed a target, and a separately injected price crossing triggered an Android notification with CoinGecko attribution. [See the price screen](docs/evidence/price-alerts.png). Background checks depend on Android scheduling.
+- **Limits.** Hardware Seed Vault signing, two-phone NFC and live yield deposits are outside these results. The Earn strategies show simulations. The APK is a judge build.
 
 ## Screenshots
 
@@ -85,7 +76,7 @@ cd app/src/main/jniLibs && sha256sum -c SHA256SUMS
 
 ### 5. `.skr` Seeker IDs & Native Seeker Experience
 - Server-side `.skr` reverse and forward resolution (`server/src/domains.js`) using Solana Mobile's official `@solana-mobile/skr-domain` on mainnet, displaying `name.skr` in connected wallet badges and resolving `name.skr` destinations in **Fund from Seeker**.
-- Cinematic launch reveal (`SeekerLaunchSplash.kt`) with Solana green (`#14F195`) and purple (`#9945FF`) sweeping circularly inside the Zigs zebra lines, obsidian AMOLED OLED dark palette, full-screen double-tap approval ritual (`SeekerApprovalSheet.kt`) with live CoinGecko USD preview, `Signed on Seeker Seed Vault` receipt attestation, physical Volume Up → Volume Down air-gap confirm, haptic approval choreography (`SeekerHaptics.kt`), NFC tag invites and payment requests (`SeekerNfc.kt`), Quick Settings tile (`SeekerQuickTileService.kt`), deterministic Genesis Edition serial art, verified Seeker safety-number card, and a CoinGecko sparkline home-screen widget with one-tap privacy blur.
+- Cinematic launch reveal (`SeekerLaunchSplash.kt`) with Solana green (`#14F195`) and purple (`#9945FF`) sweeping circularly inside the Zigs zebra lines, obsidian AMOLED OLED dark palette, full-screen approval review (`SeekerApprovalSheet.kt`) with live CoinGecko USD preview, wallet-specific receipt labels, physical Volume Up → Volume Down air-gap confirm, haptic approval choreography (`SeekerHaptics.kt`), NFC tag invites and payment requests (`SeekerNfc.kt`), Quick Settings tile (`SeekerQuickTileService.kt`), deterministic Genesis Edition serial art, verified Seeker safety-number card, and a CoinGecko sparkline home-screen widget with one-tap privacy blur.
 
 ### Judge Quick-Start
 
@@ -94,6 +85,8 @@ cd app/src/main/jniLibs && sha256sum -c SHA256SUMS
 3. In **Fund from Seeker**, select a Devnet destination or enter a disposable Devnet recipient. Enter **0.001 SOL**. The app fetches the SOL price, shows the source time, and computes the USD reference locally. Test SOL has no monetary value.
 4. Tap **Review in wallet**. Check the reference, network, recipient, and amount. Tap **Continue to wallet**, verify the details again there, and approve. In Fake Wallet tap **Authorize**, then **Send transaction to cluster**. Return to Zigs and wait for **Confirmed**. **View on Solana Explorer** opens the receipt on Devnet.
 5. The offline signer is a separate demo. Under **Offline signer**, try the sample request in Airplane Mode. A valid QR response proves the request was signed. It does not broadcast a transaction.
+
+On the wallet naming screen, **Testnet** selects Zcash test funds and the private Solana Devnet account. In Seeker Hub, **Devnet** selects the external wallet connection.
 
 The portfolio reads mainnet holdings. On Devnet, use **Fund from Seeker** for the market reference. A missing or stale quote is labeled and can be retried.
 
@@ -105,9 +98,9 @@ All CoinGecko API requests are proxied through our live Cloudflare Worker (`http
 
 | Endpoint (Worker) | Upstream CoinGecko Data | Used For |
 | --- | --- | --- |
-| `GET /api/market/prices` | Simple price (SOL, ZEC, USDC + 24h change + timestamp) | In-app USD balance valuation, portfolio value chart (`PortfolioData.kt` / `PortfolioOverview.kt`), and the `Zigs prices` home-screen widget |
+| `GET /api/market/prices` | Simple price (SOL, ZEC, USDC + 24h change + timestamp) | In-app USD balance valuation, portfolio value chart (`PortfolioData.kt` / `PortfolioOverview.kt`), the `Zigs prices` launcher widget, and on-device above/below price alerts |
 
-- **Privacy:** Zigs only fetches public SOL, ZEC, and USDC prices. Wallet balances and addresses are never sent to CoinGecko; portfolio history is computed and stored encrypted on the device.
+- **Privacy:** Zigs only fetches public SOL, ZEC, and USDC prices. Wallet balances and addresses are never sent to CoinGecko; portfolio history is computed and stored encrypted on the device. Alert targets are saved in app-private local storage. Two fresh, successive observations must cross the selected target before the phone notifies. A stale or duplicate sample does not trigger an alert.
 - **Attribution:** The official `Price data by CoinGecko API` attribution badge is displayed directly on the portfolio chart and funding review with a link to CoinGecko. The widget includes text attribution.
 
 ---
@@ -136,7 +129,7 @@ npm run dev
 
 ```sh
 ./gradlew :app:testDebugUnitTest --tests 'app.zigs.android.seeker.*'
-./gradlew :app:assembleDebug -PzigsJudgeInstall=true -PzigsVersionCode=108 -PzigsVersionName=1.0.8-seeker
+./gradlew :app:assembleDebug -PzigsJudgeInstall=true -PzigsVersionCode=109 -PzigsVersionName=1.0.9-seeker
 ./gradlew :app:assembleRelease
 ```
 

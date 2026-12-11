@@ -26,7 +26,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import app.zigs.android.MainActivity
 import app.zigs.android.R
 import java.text.DateFormat
 import java.util.Date
@@ -49,20 +48,24 @@ internal class MarketWatch(private val context: Context) {
 
     fun addAlert(alert: PriceAlert) {
         require(alert.coin in coins && alert.usd > 0 && alert.usd.isFinite()) { "Enter a price above zero." }
+        require(alert !in alerts()) { "This alert is already saved." }
         require(alerts().size < 10) { "You can keep up to 10 price alerts." }
         save(alerts() + alert)
         schedule()
     }
 
-    fun removeAlert(alert: PriceAlert) = save(alerts() - alert)
+    fun removeAlert(alert: PriceAlert) {
+        save(alerts() - alert)
+        stopIfIdle()
+    }
 
     private fun save(list: List<PriceAlert>) =
         prefs.edit().putStringSet("alerts", list.map { "${it.coin}:${it.direction}:${it.usd}" }.toSet()).apply()
 
     fun last(): MarketPrices? {
-        if (!prefs.contains("sol")) return null
+        if (!prefs.contains("at")) return null
         fun coin(key: String) = CoinPrice(prefs.getString(key, null)?.toDoubleOrNull(),
-            prefs.getString("$key-change", null)?.toDoubleOrNull())
+            prefs.getString("$key-change", null)?.toDoubleOrNull(), prefs.getLong("$key-time", 0))
         return MarketPrices(coin("sol"), coin("zec"), coin("usdc"), prefs.getLong("at", 0), "Price data by CoinGecko API")
     }
 
@@ -79,42 +82,48 @@ internal class MarketWatch(private val context: Context) {
         return next
     }
 
-    fun record(prices: MarketPrices) {
+    fun record(prices: MarketPrices) = synchronized(recordLock) { recordFresh(prices) }
+
+    private fun recordFresh(prices: MarketPrices) {
         val previous = last()
-        val history = (solHistory() + listOfNotNull(prices.sol.usd)).takeLast(16)
+        val now = System.currentTimeMillis()
+        val accepted = coins.mapNotNull { key ->
+            val next = prices.asset(key)
+            if (quoteAge(next, now) != QuoteAge.Fresh || next.updatedAt <= (previous?.asset(key)?.updatedAt ?: 0))
+                null else key to next
+        }
+        if (accepted.isEmpty()) return
+        val history = (solHistory() + accepted.filter { it.first == "sol" }.mapNotNull { it.second.usd }).takeLast(16)
         prefs.edit().apply {
-            listOf("sol" to prices.sol, "zec" to prices.zec, "usdc" to prices.usdc).forEach { (key, coin) ->
+            accepted.forEach { (key, coin) ->
                 putString(key, coin.usd?.toString())
                 putString("$key-change", coin.change24h?.toString())
+                putLong("$key-time", coin.updatedAt)
             }
             putString("sol-history", history.joinToString(","))
-            putLong("at", prices.fetchedAt)
+            putLong("at", accepted.maxOf { it.second.updatedAt })
         }.apply()
         PriceWidget.refresh(context)
-        if (previous != null) notifyCrossed(previous, prices)
+        if (previous != null) notifyCrossed(previous, checkNotNull(last()))
     }
 
     private fun notifyCrossed(before: MarketPrices, now: MarketPrices) {
         val crossed = alerts().filter { alert ->
-            val old = before.price(alert.coin) ?: return@filter false
-            val new = now.price(alert.coin) ?: return@filter false
-            when (alert.direction) {
-                AlertDirection.Above -> old < alert.usd && new >= alert.usd
-                AlertDirection.Below -> old > alert.usd && new <= alert.usd
-            }
+            alert.crossed(before.asset(alert.coin), now.asset(alert.coin))
         }
         if (crossed.isEmpty() ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(channel, "Price alerts", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java),
+        val open = PendingIntent.getActivity(context, 0, Intent(context, MarketAlertsActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE)
         crossed.forEach { alert ->
             val price = now.price(alert.coin) ?: return@forEach
-            val verb = if (alert.direction == AlertDirection.Above) "rose above" else "fell below"
+            val verb = if (alert.direction == AlertDirection.Above) "reached or rose above" else "reached or fell below"
             manager.notify(alert.hashCode(), android.app.Notification.Builder(context, channel)
                 .setSmallIcon(R.drawable.zigs_portfolio)
-                .setContentTitle("${alert.coin.uppercase()} $verb ${usd(alert.usd)}")
+                .setVisibility(android.app.Notification.VISIBILITY_SECRET)
+                .setContentTitle("${alert.coin.uppercase()} $verb ${targetUsd(alert.usd)}")
                 .setContentText("Now ${usd(price)} · Price data by CoinGecko API")
                 .setContentIntent(open).setAutoCancel(true).build())
         }
@@ -125,7 +134,8 @@ internal class MarketWatch(private val context: Context) {
         val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         work.enqueueUniquePeriodicWork(job, ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<MarketRefreshWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build())
-        work.enqueue(OneTimeWorkRequestBuilder<MarketRefreshWorker>().setConstraints(constraints).build())
+        work.enqueueUniqueWork("$job-now", androidx.work.ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<MarketRefreshWorker>().setConstraints(constraints).build())
     }
 
     fun stopIfIdle() {
@@ -134,8 +144,26 @@ internal class MarketWatch(private val context: Context) {
 
     companion object {
         val coins = listOf("sol", "zec", "usdc")
-        private const val channel = "zigs-price-alerts"
+        internal const val channel = "zigs-price-alerts"
+        private val recordLock = Any()
         private const val job = "zigs-market-refresh"
+    }
+}
+
+internal fun MarketPrices.asset(key: String): CoinPrice = when (key) {
+    "sol" -> sol
+    "zec" -> zec
+    "usdc" -> usdc
+    else -> error("Unknown asset")
+}
+
+internal fun PriceAlert.crossed(previous: CoinPrice, next: CoinPrice): Boolean {
+    val old = previous.usd ?: return false
+    val current = next.usd ?: return false
+    if (previous.updatedAt <= 0 || next.updatedAt <= previous.updatedAt) return false
+    return when (direction) {
+        AlertDirection.Above -> old < usd && current >= usd
+        AlertDirection.Below -> old > usd && current <= usd
     }
 }
 
@@ -145,6 +173,29 @@ internal fun MarketPrices.price(coin: String): Double? = when (coin) {
     "usdc" -> usdc.usd
     else -> null
 }
+
+internal fun presetTarget(price: Double, direction: AlertDirection): String? {
+    if (!price.isFinite() || price <= 0) return null
+    val factor = if (direction == AlertDirection.Above) "1.05" else "0.95"
+    val result = java.math.BigDecimal.valueOf(price).multiply(factor.toBigDecimal())
+        .setScale(8, java.math.RoundingMode.HALF_UP).stripTrailingZeros()
+    val text = result.toPlainString()
+    return text.takeIf { result.signum() > 0 && result.compareTo(java.math.BigDecimal.valueOf(price)) != 0 &&
+        text.substringBefore('.').length <= 10 }
+}
+
+internal fun targetDistance(target: Double, price: Double, direction: AlertDirection): String {
+    val pct = (target / price - 1) * 100
+    val relation = when {
+        target == price -> "at the latest price"
+        else -> "%.2f%%".format(java.util.Locale.US, kotlin.math.abs(pct)) +
+            (if (target > price) " above the latest price" else " below the latest price")
+    }
+    val reached = if (direction == AlertDirection.Above) price >= target else price <= target
+    return "Target is $relation." + if (reached) " Already on that side. The alert waits for a new crossing." else ""
+}
+
+internal fun targetUsd(value: Double) = "$" + java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
 
 internal fun usd(value: Double): String = when {
     value >= 1 -> "$" + "%,.2f".format(value)
@@ -198,7 +249,8 @@ class PriceWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.zigs_price_widget)
             fun line(label: String, coin: CoinPrice?) = if (hidden) "$label  ••••"
             else label + " " + (coin?.usd?.let(::usd) ?: "—") +
-                (coin?.change24h?.let { "  " + "%+.1f%%".format(it) } ?: "")
+                (coin?.change24h?.let { "  " + "%+.1f%%".format(it) } ?: "") +
+                (if (coin?.usd != null && quoteAge(coin, System.currentTimeMillis()) != QuoteAge.Fresh) " · Last known" else "")
             views.setTextViewText(R.id.widget_sol, line("SOL", prices?.sol))
             views.setTextViewText(R.id.widget_zec, line("ZEC", prices?.zec))
             views.setTextViewText(R.id.widget_privacy, if (hidden) "SHOW" else "HIDE")
@@ -208,7 +260,7 @@ class PriceWidget : AppWidgetProvider() {
             }.orEmpty()
             views.setTextViewText(R.id.widget_updated, updated + "Price data by CoinGecko API")
             views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 1,
-                Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+                Intent(context, MarketAlertsActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             val toggleIntent = Intent(context, PriceWidget::class.java).apply { action = ACTION_TOGGLE_PRIVACY }
             views.setOnClickPendingIntent(R.id.widget_privacy, PendingIntent.getBroadcast(context, 2,
                 toggleIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
@@ -233,7 +285,8 @@ class PriceWidget : AppWidgetProvider() {
                 canvas.drawLine(8f, h / 2f, w - 8f, h / 2f, paint)
                 return bmp
             }
-            val data = if (points.size >= 2) points else listOf(1.0, 1.02, 1.01, 1.05, 1.04, 1.08)
+            if (points.size < 2) return bmp
+            val data = points
             val min = data.min()
             val span = (data.max() - min).takeIf { it > 1e-9 } ?: 1.0
             val path = Path()

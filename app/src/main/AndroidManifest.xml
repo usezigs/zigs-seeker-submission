@@ -20,6 +20,7 @@
         <service android:name="org.torproject.jni.TorService" android:exported="false" />
         <service android:name="androidx.browser.customtabs.PostMessageService"
             android:enabled="${websiteConnectionEnabled}" android:exported="true" />
+        <activity android:name=".seeker.MarketAlertsActivity" android:exported="false" />
         <activity android:name=".TorWalletActivity" android:exported="false" />
         <receiver android:name=".seeker.PriceWidget" android:exported="false"
             android:label="Zigs prices">

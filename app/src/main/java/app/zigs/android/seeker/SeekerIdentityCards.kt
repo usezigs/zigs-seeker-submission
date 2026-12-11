@@ -198,14 +198,18 @@ internal fun SeekerSafetyNumberCard(safetyNumber: String, modifier: Modifier = M
 
 // #12 + #79: One-tap "Seeker + Spare Phone" 2-of-3 onboarding preset card with visual diagram.
 @Composable
-internal fun SeekerTwoOfThreePresetCard(onStart: () -> Unit) {
+internal fun SeekerTwoOfThreePresetCard() {
+    val expanded = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     WalletPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SeekerLabel(6, "2-of-3 quick preset")
+            SeekerLabel(6, "Two approvals")
             Text("Seeker + Spare Phone", style = MaterialTheme.typography.titleMedium)
             SeekerTwoPhoneDiagram()
-            QuietText("Device 1 stays on Seeker Seed Vault, Device 2 pairs on a spare phone, and Recovery locks to Seed Vault so no single phone can spend.")
-            WalletAction("Start 2-of-3 Seeker Vault", primary = false, action = onStart)
+            QuietText("Set up three signer shares and require any two to approve a payment. Keep each share on a separate device.")
+            WalletAction(if (expanded.value) "Hide setup steps" else "How to set up 2-of-3", primary = false) {
+                expanded.value = !expanded.value
+            }
+            if (expanded.value) QuietText("Start a new wallet. Choose Just me, then Any two of three devices. Complete setup on all three devices and compare the safety number before confirming.")
         }
     }
 }

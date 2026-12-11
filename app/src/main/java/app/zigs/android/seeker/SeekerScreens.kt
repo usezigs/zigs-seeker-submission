@@ -123,7 +123,6 @@ internal fun SeekerFrame(screen: SeekerPage, page: WalletPage, seeker: SeekerVie
                     targets = page.fundTargets(),
                     openAirgap = seeker::openAirgap,
                     openNfc = seeker::openNfc,
-                    startPreset = { seeker.back() },
                 )
                 SeekerPage.Airgap -> AirgapScreen(page.walletName.ifBlank { null })
                 SeekerPage.Nfc -> SeekerNfcScreen(seeker.state.value.address, page.walletName.ifBlank { null })
@@ -139,7 +138,6 @@ internal fun SeekerScreen(
     targets: List<FundTarget>,
     openAirgap: () -> Unit,
     openNfc: () -> Unit,
-    startPreset: () -> Unit,
 ) {
     val seeker = LocalSeeker.current ?: return
     val state by seeker.state.collectAsStateWithLifecycle()
@@ -179,7 +177,8 @@ internal fun SeekerScreen(
             WalletAction("Open Seeker NFC", primary = false, action = openNfc)
         }
     }
-    SeekerTwoOfThreePresetCard(onStart = startPreset)
+    PriceAlertPanel()
+    SeekerTwoOfThreePresetCard()
     SceneBanner(
         asset = "ironwood-scene.webp",
         kicker = "SHIELDED ZCASH ENGINE",
@@ -253,6 +252,7 @@ private fun ConnectionPanel(state: SeekerState, connect: () -> Unit, disconnect:
                         label = { Text(it.label) })
                 }
             }
+            if (state.network == SeekerNetwork.Devnet) QuietText("Test network. Select Devnet in the external wallet too. Test SOL has no monetary value.")
             val address = state.address
             if (address == null) {
                 SeekerConnectButton(onClick = connect, modifier = Modifier.fillMaxWidth(), enabled = !state.busy)

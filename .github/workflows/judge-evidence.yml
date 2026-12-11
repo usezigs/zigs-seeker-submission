@@ -1,0 +1,30 @@
+name: Verify submission evidence
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  public-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: node scripts/verify-private-approval.mjs
+      - run: npm ci --prefix server --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix server
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Select the runner's JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - name: Install Android compile platform
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"'
+      - name: Test Kotlin and build the isolated demo
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug -PzigsJudgeInstall=true -PzigsVersionCode=109 -PzigsVersionName=1.0.9-seeker

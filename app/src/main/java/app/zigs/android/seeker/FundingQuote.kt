@@ -74,6 +74,10 @@ internal fun FundingQuoteView(quote: FundingQuote, amount: String, network: Seek
             else "USD reference  ≈ $estimate", color = color)
         Text("1 SOL ≈ ${referenceUsd("1", coin.usd)} · Updated $time", color = color)
         if (age == QuoteAge.Stale || quote.failed) Text("Last known quote. Check the timestamp before approving.", color = color)
+        coin.change24h?.takeIf { it.isFinite() }?.let {
+            Text("24-hour price change · " + "%+.2f%%".format(java.util.Locale.US, it),
+                style = MaterialTheme.typography.bodySmall)
+        }
         CoinGeckoAttribution()
     } else {
         Text(if (quote.loading) "Getting the SOL price from CoinGecko…"
