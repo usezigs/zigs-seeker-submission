@@ -2,7 +2,7 @@
 
 **The first private multisig neobank for shielded Zcash and Solana — directly from your Solana Seeker.**
 
-> **Installable APK (`v1.0.7-seeker`):** [Download `zigs-seeker-v1.0.7-debug.apk`](https://github.com/usezigs/zigs-seeker-submission/releases/download/v1.0.7-seeker/zigs-seeker-v1.0.7-debug.apk) · [All Releases](https://github.com/usezigs/zigs-seeker-submission/releases/tag/v1.0.7-seeker) · SHA-256: `63a196fd83dcab5fce1e92dc0ec11a6ea84cd08396d70b96bef0cd2d0db27457`
+> **[Download the current judge APK](https://github.com/usezigs/zigs-seeker-submission/releases/latest)**. Under **Assets**, download the file ending in `-demo.apk`. The release notes identify the build and its SHA-256 checksum.
 
 Zigs is a native Android (Kotlin + Jetpack Compose) private neobank powered by threshold FROST signing (2-of-3 multi-device or 1-of-1 solo), shielded Zcash & Solana accounts, Private Earn vaults, a unified **Spend** hub (Virtual Cards, Flexa POS SDK, and white-label Bitrefill Gift Cards), embedded Tor privacy, encrypted messaging, and CoinGecko portfolio valuation — extended with Seeker-exclusive hardware custody, permanent Genesis Token Pro, `.skr` Seeker IDs, NFC tap-to-pair/pay, and an Air-Gapped Offline Seeker Signer mode.
 
@@ -69,7 +69,7 @@ cd app/src/main/jniLibs && sha256sum -c SHA256SUMS
 ### Judge Quick-Start
 
 1. Install the APK linked above on a Seeker or on an Android device or emulator with [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) installed. Use a disposable wallet with devnet test SOL.
-2. Open **Zigs** and tap **Connect with Seeker**. Connect on **Devnet**.
+2. In Zigs, open **Seeker Hub** and select **Devnet · test SOL** before tapping **Connect**. Confirm that your external wallet also uses Devnet.
 3. Open **Fund from Seeker**, review the transfer, approve it in the connected wallet, and wait for confirmation. Open the Solana Explorer link to see the devnet transaction.
 4. Open the portfolio chart to see CoinGecko-powered prices and USD values.
 
