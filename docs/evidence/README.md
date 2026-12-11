@@ -54,6 +54,22 @@ adb -s DEVICE shell am instrument -w -e class app.zigs.android.seeker.MarketNoti
 
 For `v1.0.9-seeker`, 19 Android JVM tests and 10 Worker tests passed. Eleven applicable Android instrumentation cases passed on the first emulator, covering fresh threshold enrollment, private approvals, local notifications, the native editor, two-device setup and portfolio behavior. The opt-in cross-device case passed on both emulators, then passed again between a physical Saga and an emulator. The Saga ran the isolated demo package with the same public fixture. It did not open a saved wallet, access Seed Vault or send a transaction.
 
+## Live Devnet preflight on December 11
+
+Two independent Android emulator installations ran the v1.0.10 judge app and its matching test APK. Each obtained Devnet configuration from a loopback-only Zigs relay, read the live shielded indexer directly, verified the Solana programs, and stopped at the local prover’s deployment check. No transaction was signed or sent during this preflight.
+
+The wallet pins Devnet pool deployment slot `520179383`. The finalized pool at slot `531722052` has executable SHA-256 `72618722e72514861048dccffffc3402311d5c3bb51162f70bb21b8cc5c4c45f` after trimming loader padding. It differs from the published v1.0.0 program and the upstream CI program from commit `1cbff59d`. The current two-device evidence therefore ends before shielded settlement.
+
+The opt-in test uses a local development relay on port 18787 that serves Devnet configuration. With the judge APK and matching instrumentation installed, forward that port on each emulator and run:
+
+```sh
+adb -s DEVICE reverse tcp:18787 tcp:18787
+adb -s DEVICE shell am instrument -w -e livePrivateDevnet 1 -e class app.zigs.android.PrivateSolanaHistoryRouteTest#liveDevnetSettlementPrerequisites app.zigs.seeker.demo.test/androidx.test.runner.AndroidJUnitRunner
+adb -s DEVICE reverse --remove tcp:18787
+```
+
+The test passes only when the live indexer and pinned deployment both verify. The provider credential stays out of the command, source, and APK.
+
 ## Scope
 
 The two-device run is a native signature approval against synthetic chain state. It does not demonstrate shielded settlement on a live chain, independently secure hardware key storage, or Seed Vault certification. The separate public Devnet funding receipt in the [submission](../../SUBMISSION.md) came from an external wallet and an earlier build.
